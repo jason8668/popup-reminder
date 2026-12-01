@@ -41,10 +41,27 @@ CONFIG_EXAMPLE = os.path.join(APP_DIR, "config.example.json")
 SCHEDULED_PATH = os.path.join(APP_DIR, "scheduled.json")
 
 def _is_dark_mode():
-    """macOS 深色模式检测：defaults read -g AppleInterfaceStyle。
-    返回 "Dark" 就是深色；读不到（浅色）或非 macOS 返回 False。"""
+    """macOS 深色模式检测。
+    优先读 ~/Library/Preferences/.GlobalPreferences.plist 的
+    AppleInterfaceStyle（不用调外部命令，更可靠）；
+    读不到再用 defaults 命令兜底。非 macOS 返回 False。"""
     if platform.system() != "Darwin":
         return False
+    # 方法一：直接读偏好设置文件
+    try:
+        import plistlib
+        prefs_path = os.path.expanduser(
+            "~/Library/Preferences/.GlobalPreferences.plist")
+        with open(prefs_path, "rb") as f:
+            prefs = plistlib.load(f)
+        if prefs.get("AppleInterfaceStyle") == "Dark":
+            return True
+        # 键不存在 = 浅色；键存在但不是 Dark 也按浅色
+        if "AppleInterfaceStyle" in prefs:
+            return False
+    except Exception:  # noqa: BLE001 - 读不到就走兜底
+        pass
+    # 方法二：defaults 命令兜底
     try:
         out = subprocess.run(
             ["defaults", "read", "-g", "AppleInterfaceStyle"],
