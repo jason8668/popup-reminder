@@ -40,75 +40,23 @@ CONFIG_PATH = os.path.join(APP_DIR, "config.json")
 CONFIG_EXAMPLE = os.path.join(APP_DIR, "config.example.json")
 SCHEDULED_PATH = os.path.join(APP_DIR, "scheduled.json")
 
-def _is_dark_mode():
-    """macOS 深色模式检测。
-    优先读 ~/Library/Preferences/.GlobalPreferences.plist 的
-    AppleInterfaceStyle（不用调外部命令，更可靠）；
-    读不到再用 defaults 命令兜底。非 macOS 返回 False。"""
-    if platform.system() != "Darwin":
-        return False
-    # 方法一：直接读偏好设置文件
-    try:
-        import plistlib
-        prefs_path = os.path.expanduser(
-            "~/Library/Preferences/.GlobalPreferences.plist")
-        with open(prefs_path, "rb") as f:
-            prefs = plistlib.load(f)
-        if prefs.get("AppleInterfaceStyle") == "Dark":
-            return True
-        # 键不存在 = 浅色；键存在但不是 Dark 也按浅色
-        if "AppleInterfaceStyle" in prefs:
-            return False
-    except Exception:  # noqa: BLE001 - 读不到就走兜底
-        pass
-    # 方法二：defaults 命令兜底
-    try:
-        out = subprocess.run(
-            ["defaults", "read", "-g", "AppleInterfaceStyle"],
-            capture_output=True, text=True, timeout=3)
-        return out.stdout.strip() == "Dark"
-    except Exception:  # noqa: BLE001 - 读不到就按浅色
-        return False
-
-
-_DARK_MODE = _is_dark_mode()
-
-if _DARK_MODE:
-    # 深色模式：深底 + 浅字，和系统外观一致
-    BLUE = "#0A84FF"
-    BLUE_ACTIVE = "#2E9BFF"
-    DARK = "#F5F5F7"        # 主文字
-    GRAY = "#AEAEB2"        # 次要文字
-    LABEL_FG = "#E5E5E7"    # 小标题
-    LOG_FG = "#A1A1A6"      # 记录文字
-    LIGHT_BG = "#1C1C1E"    # 窗口底
-    CARD = "#2C2C2E"        # 卡片 / 白色面
-    FIELD_BG = "#2C2C2E"    # 输入框底
-    SOFT = "#2C2C2E"        # 柔和面（对方栏、定时行、回复框）
-    TINT = "#1E2A38"        # 浅蓝 tint（定时框）
-    BORDER = "#48484A"
-    CARD_OUTLINE = "#48484A"
-    RED = "#FF6B6B"         # 未连接
-    GREEN = "#30D158"       # 在线
-    TRANSPARENT = "#2C2C2E"  # Windows 透明色
-else:
-    # 浅色模式（原设计）
-    BLUE = "#2F80ED"
-    BLUE_ACTIVE = "#2B6FD6"
-    DARK = "#1E1E1E"
-    GRAY = "#828282"
-    LABEL_FG = "#3C3C3C"
-    LOG_FG = "#646464"
-    LIGHT_BG = "#F5F7FA"
-    CARD = "#FFFFFF"
-    FIELD_BG = "#FFFFFF"
-    SOFT = "#F7F9FB"
-    TINT = "#EBF3FE"
-    BORDER = "#D2D7DE"
-    CARD_OUTLINE = "#C9D2DC"
-    RED = "#C0392B"
-    GREEN = "#27A35C"
-    TRANSPARENT = "#F5F5F5"
+# 统一亮色（Jason 定：全部按亮色设计，不跟系统深色走）
+BLUE = "#2F80ED"
+BLUE_ACTIVE = "#2B6FD6"
+DARK = "#1E1E1E"
+GRAY = "#828282"
+LABEL_FG = "#3C3C3C"
+LOG_FG = "#646464"
+LIGHT_BG = "#F5F7FA"
+CARD = "#FFFFFF"
+FIELD_BG = "#FFFFFF"
+SOFT = "#F7F9FB"
+TINT = "#EBF3FE"
+BORDER = "#E8EAED"
+CARD_OUTLINE = "#E8EAED"
+RED = "#C0392B"
+GREEN = "#27A35C"
+TRANSPARENT = "#F5F5F5"
 
 
 # ---------------------------------------------------------------- 配置
@@ -281,7 +229,7 @@ class Popup:
                                 bg=bg, highlightthickness=0)
         self.canvas.place(x=0, y=0)
         self._round_rect(1, 1, self.WIDTH - 1, self.HEIGHT - 1, 16,
-                         fill=CARD, outline=CARD_OUTLINE)
+                         fill=CARD, outline=CARD)
 
         # 动图头像（发件人的）
         avatar_path = os.path.join(APP_DIR, cfg.get("avatar_peer", ""))
@@ -311,7 +259,7 @@ class Popup:
 
         # 回复行
         self.reply_entry = tk.Entry(self.win, bg=SOFT, fg=DARK,
-                                    font=("TkDefaultFont", 13), relief="solid", bd=1,
+                                    font=("TkDefaultFont", 13), relief="flat", bd=0,
                                     highlightthickness=0, insertbackground=DARK)
         self.reply_entry.place(x=16, y=128, width=238, height=34)
         self.reply_entry.insert(0, "好的，收到")
@@ -325,8 +273,9 @@ class Popup:
                   font=("TkDefaultFont", 14, "bold"), activebackground=BLUE_ACTIVE,
                   command=self._known).place(x=16, y=170, width=94, height=36)
         snooze = cfg.get("snooze_minutes", 10)
-        tk.Button(self.win, text=f"稍后 {snooze} 分钟", bg=CARD, fg=DARK, bd=1,
-                  relief="solid", font=("TkDefaultFont", 14),
+        tk.Button(self.win, text=f"稍后 {snooze} 分钟", bg=CARD, fg=DARK, bd=0,
+                  relief="flat", font=("TkDefaultFont", 14),
+                  highlightbackground=BORDER, highlightthickness=1,
                   command=self._later).place(x=120, y=170, width=130, height=36)
 
         play_sound()
@@ -409,8 +358,7 @@ class App:
         # 对方
         tk.Label(r, text="对方", bg=LIGHT_BG, fg=LABEL_FG,
                  font=("TkDefaultFont", 13, "bold")).place(x=pad, y=16)
-        peer_box = tk.Frame(r, bg=SOFT, highlightbackground=BORDER,
-                            highlightthickness=1)
+        peer_box = tk.Frame(r, bg=SOFT, highlightthickness=0, bd=0)
         peer_box.place(x=pad, y=38, width=440, height=40)
         self.peer_avatar = tk.Label(peer_box, bg=SOFT, bd=0)
         self.peer_avatar.place(x=8, y=4, width=32, height=32)
@@ -426,8 +374,8 @@ class App:
         tk.Label(r, text="标题", bg=LIGHT_BG, fg=LABEL_FG,
                  font=("TkDefaultFont", 13, "bold")).place(x=pad, y=92)
         self.title_entry = tk.Entry(r, bg=FIELD_BG, fg=DARK,
-                                    font=("TkDefaultFont", 13), relief="solid", bd=1,
-                                    highlightbackground=BORDER, highlightthickness=0,
+                                    font=("TkDefaultFont", 13), relief="flat", bd=0,
+                                    highlightthickness=0,
                                     insertbackground=DARK)
         self.title_entry.place(x=pad, y=114, width=440, height=36)
         self.title_entry.insert(0, "提醒")
@@ -435,15 +383,17 @@ class App:
         tk.Label(r, text="内容", bg=LIGHT_BG, fg=LABEL_FG,
                  font=("TkDefaultFont", 13, "bold")).place(x=pad, y=164)
         self.body_text = tk.Text(r, bg=FIELD_BG, fg=DARK,
-                                 font=("TkDefaultFont", 13), relief="solid", bd=1,
+                                 font=("TkDefaultFont", 13), relief="flat", bd=0,
+                                 highlightthickness=0,
                                  height=4, wrap="word", insertbackground=DARK)
         self.body_text.place(x=pad, y=186, width=440, height=86)
         # 发送按钮
         tk.Button(r, text="直接弹", bg=BLUE, fg="white", bd=0,
                   font=("TkDefaultFont", 14, "bold"), activebackground=BLUE_ACTIVE,
                   command=self._send_now).place(x=pad, y=288, width=214, height=42)
-        tk.Button(r, text="定时弹", bg=CARD, fg=BLUE, bd=1, relief="solid",
-                  highlightbackground=BLUE, font=("TkDefaultFont", 14, "bold"),
+        tk.Button(r, text="定时弹", bg=CARD, fg=BLUE, bd=0, relief="flat",
+                  highlightbackground=BLUE, highlightthickness=1,
+                  font=("TkDefaultFont", 14, "bold"),
                   command=self._schedule_from_button).place(x=254, y=288, width=214, height=42)
         # 定时时间
         time_box = tk.Frame(r, bg=TINT)
@@ -451,7 +401,8 @@ class App:
         tk.Label(time_box, text="定时时间", bg=TINT, fg=BLUE,
                  font=("TkDefaultFont", 13, "bold")).place(x=12, y=13)
         self.when_entry = tk.Entry(time_box, bg=CARD, fg=DARK,
-                                   font=("TkDefaultFont", 13), relief="solid", bd=1,
+                                   font=("TkDefaultFont", 13), relief="flat", bd=0,
+                                   highlightthickness=0,
                                    justify="center", insertbackground=DARK)
         self.when_entry.place(x=88, y=7, width=180, height=32)
         self.when_entry.insert(0, self._default_when())
@@ -556,7 +507,7 @@ class App:
             return
         for i, item in enumerate(self.scheduled[:3]):
             row = tk.Frame(self.sched_frame, bg=SOFT,
-                           highlightbackground=BORDER, highlightthickness=1)
+                           highlightthickness=0, bd=0)
             row.place(x=0, y=i * 40, width=440, height=36)
             when = item["when"][5:]  # MM-DD HH:MM
             tk.Label(row, text=when, bg=SOFT, fg=BLUE,
@@ -564,7 +515,7 @@ class App:
             preview = (item["title"] + " " + item["body"])[:18]
             tk.Label(row, text=preview, bg=SOFT, fg=LABEL_FG,
                      font=("TkDefaultFont", 13)).place(x=118, y=8)
-            tk.Button(row, text="取消", bg=CARD, fg=GRAY, bd=1, relief="solid",
+            tk.Button(row, text="取消", bg=CARD, fg=GRAY, bd=0, relief="flat",
                       font=("TkDefaultFont", 12),
                       command=lambda it=item: self._cancel_scheduled(it)).place(
                           x=382, y=4, width=46, height=26)
