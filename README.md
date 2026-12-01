@@ -5,7 +5,7 @@
 中转只转发、不存内容，不用改防火墙、不用开端口。
 
 ```
-Jason 的 Mac ──→ 中转服务器（ECS 36.139.118.227，端口 8899） ──→ Dr.Lou 的 Windows
+Jason 的 Mac ──→ 中转服务器（ECS 36.139.118.227，端口 8901） ──→ Dr.Lou 的 Windows
 Dr.Lou 的 Windows ──→ 中转服务器 ──→ Jason 的 Mac
 ```
 
@@ -21,7 +21,7 @@ Dr.Lou 的 Windows ──→ 中转服务器 ──→ Jason 的 Mac
 | `config.lou.example.json` | Dr.Lou 的客户端配置样例 |
 | `avatar-jason-small.gif` | Jason 的大头动图 |
 | `avatar-lou-small.gif` | Dr.Lou 的大头动图 |
-| `test_e2e.py` | 端到端测试（需中转先起在本地 8899，`xvfb-run -a python3 test_e2e.py`） |
+| `test_e2e.py` | 端到端测试（需中转先起在本地 8901，`xvfb-run -a python3 test_e2e.py`） |
 
 设计预览页（已确认）：弹框提醒设计（artifact）。
 
@@ -50,12 +50,12 @@ git clone https://github.com/jason8668/popup-reminder.git /opt/popup-relay
 ```
 
 然后进目录跑 `setup_relay.py` 生成口令（只生成一次，已有不覆盖），
-再以后台方式启动。安全组放行 **TCP 8899**（入方向）。中转只认配置里的两个口令，别人连不上。
+再以后台方式启动。安全组放行 **TCP 8901**（入方向）。中转只认配置里的两个口令，别人连不上。
 
 查看中转是否在跑：
 
 ```
-curl -s http://127.0.0.1:8899/ping
+curl -s http://127.0.0.1:8901/ping
 ```
 
 ### 2. 客户端（两台电脑各装一份）
@@ -65,7 +65,7 @@ curl -s http://127.0.0.1:8899/ping
 
 把整个文件夹拷过去，改 `config.json`：
 
-- Jason：复制 `config.example.json` 为 `config.json`，填 `relay_url`（`http://36.139.118.227:8899`）和 `my_token`（中转上 Jason 的口令）。
+- Jason：复制 `config.example.json` 为 `config.json`，填 `relay_url`（`http://36.139.118.227:8901`）和 `my_token`（中转上 Jason 的口令）。
 - Dr.Lou：复制 `config.lou.example.json` 为 `config.json`，填 `relay_url` 和 `my_token`（中转上 Dr.Lou 的口令）。
 
 启动：

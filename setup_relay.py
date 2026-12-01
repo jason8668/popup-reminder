@@ -19,7 +19,7 @@ def main():
         print("relay_config.json 已存在，口令如下（直接用，不用重建）：")
     else:
         cfg = {
-            "port": 8899,
+            "port": 8901,
             "offline_ttl_seconds": 1800,
             "online_window_seconds": 30,
             "users": {

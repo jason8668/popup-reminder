@@ -21,8 +21,8 @@
   - 队列存在 relay_state.json，重启中转不丢暂存的消息。
 
 运行：
-  python3 relay.py                 # 默认读同目录 relay_config.json，监听 0.0.0.0:8899
-  python3 relay.py --config xxx.json --port 8899
+  python3 relay.py                 # 默认读同目录 relay_config.json，监听 0.0.0.0:8901
+  python3 relay.py --config xxx.json --port 8901
 """
 import argparse
 import json
@@ -52,7 +52,7 @@ class Relay:
         self.state_path = state_path
         with open(config_path, "r", encoding="utf-8") as f:
             cfg = json.load(f)
-        self.port = int(cfg.get("port", 8899))
+        self.port = int(cfg.get("port", 8901))
         self.offline_ttl = int(cfg.get("offline_ttl_seconds", 1800))
         self.online_window = int(cfg.get("online_window_seconds", 30))
         self.users = cfg.get("users", {})  # key -> {"name":..., "token":...}

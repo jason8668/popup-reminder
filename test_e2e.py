@@ -3,7 +3,7 @@
 """端到端测试：跑一个中转 + 一个 Jason 客户端（xvfb 下），
 用阿明的口令直接调中转接口模拟对方，验证：弹框出现 -> 点知道了 -> 回执到达；
 直接弹 -> 对方收到；定时弹（入口解析 + 到点发送）-> 对方收到。
-运行：xvfb-run -a python3 test_e2e.py   （需中转先起在 127.0.0.1:8899）
+运行：xvfb-run -a python3 test_e2e.py   （需中转先起在 127.0.0.1:8901）
 """
 import json
 import os
@@ -15,7 +15,7 @@ from tkinter import messagebox
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import client as C  # noqa: E402
 
-RELAY = "http://127.0.0.1:8899"
+RELAY = "http://127.0.0.1:8901"
 RESULTS = {}
 WARNINGS = []
 

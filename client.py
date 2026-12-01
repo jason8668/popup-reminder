@@ -57,7 +57,7 @@ def load_config():
             with open(CONFIG_PATH, "w", encoding="utf-8") as f:
                 f.write(example)
         print("已生成 config.json，请先填好 relay_url 和 my_token 再启动。")
-        print("（relay_url 是中转地址，如 http://你的ECS公网IP:8899）")
+        print("（relay_url 是中转地址，如 http://你的ECS公网IP:8901）")
         sys.exit(0)
     with open(CONFIG_PATH, "r", encoding="utf-8") as f:
         cfg = json.load(f)
@@ -65,7 +65,7 @@ def load_config():
         print("请先在 config.json 里把 my_token 改成中转上给你配的口令。")
         sys.exit(0)
     if not cfg.get("relay_url") or "ECS" in cfg.get("relay_url", ""):
-        print("请先在 config.json 里把 relay_url 改成中转地址，如 http://1.2.3.4:8899")
+        print("请先在 config.json 里把 relay_url 改成中转地址，如 http://1.2.3.4:8901")
         sys.exit(0)
     return cfg
 
