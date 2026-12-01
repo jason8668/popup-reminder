@@ -40,6 +40,57 @@ CONFIG_PATH = os.path.join(APP_DIR, "config.json")
 CONFIG_EXAMPLE = os.path.join(APP_DIR, "config.example.json")
 SCHEDULED_PATH = os.path.join(APP_DIR, "scheduled.json")
 
+def _force_light_mode():
+    """macOS：强制本程序用浅色外观（Aqua），不受系统深色模式影响。
+    必须在创建 tk.Tk() 之前调用。用 AppKit（ctypes），失败时静默跳过。"""
+    if platform.system() != "Darwin":
+        return
+    try:
+        import ctypes
+        import ctypes.util
+        objc = ctypes.cdll.LoadLibrary(ctypes.util.find_library("objc"))
+        objc.objc_getClass.restype = ctypes.c_void_p
+        objc.objc_getClass.argtypes = [ctypes.c_char_p]
+        objc.sel_registerName.restype = ctypes.c_void_p
+        objc.sel_registerName.argtypes = [ctypes.c_char_p]
+
+        def _cls(name):
+            return objc.objc_getClass(name.encode("utf-8"))
+
+        def _sel(name):
+            return objc.sel_registerName(name.encode("utf-8"))
+
+        NSApplication = _cls("NSApplication")
+        NSAppearance = _cls("NSAppearance")
+        NSString = _cls("NSString")
+        if not NSApplication or not NSAppearance or not NSString:
+            return
+        # NSApplication.sharedApplication
+        objc.objc_msgSend.restype = ctypes.c_void_p
+        objc.objc_msgSend.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+        app = objc.objc_msgSend(NSApplication, _sel("sharedApplication"))
+        if not app:
+            return
+        # NSString "NSAppearanceNameAqua"
+        objc.objc_msgSend.argtypes = [ctypes.c_void_p, ctypes.c_void_p,
+                                      ctypes.c_char_p]
+        name_aqua = objc.objc_msgSend(
+            NSString, _sel("stringWithUTF8String"), b"NSAppearanceNameAqua")
+        if not name_aqua:
+            return
+        # NSAppearance.appearanceNamed(name_aqua)
+        objc.objc_msgSend.argtypes = [ctypes.c_void_p, ctypes.c_void_p,
+                                      ctypes.c_void_p]
+        appearance = objc.objc_msgSend(
+            NSAppearance, _sel("appearanceNamed:"), name_aqua)
+        if not appearance:
+            return
+        # [app setAppearance:appearance]
+        objc.objc_msgSend(app, _sel("setAppearance:"), appearance)
+    except Exception:  # noqa: BLE001 - 强制浅色失败就按原来的配色走
+        pass
+
+
 def _is_dark_mode():
     """macOS 深色模式检测。
     优先读 ~/Library/Preferences/.GlobalPreferences.plist 的
@@ -679,6 +730,7 @@ class App:
 
 
 def main():
+    _force_light_mode()  # macOS：先强制浅色外观，再建窗口
     cfg = load_config()
     root = tk.Tk()
     App(root, cfg)
